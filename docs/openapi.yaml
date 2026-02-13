@@ -1,0 +1,444 @@
+openapi: 3.0.3
+info:
+  title: GoBlog API
+  description: |
+    API RESTful para gerenciamento de um blog, permitindo operações CRUD em **Posts** e **Categorias**.
+
+    Construída em Go seguindo arquitetura hexagonal (Clean Architecture).
+  version: 1.0.0
+  contact:
+    name: GoBlog API
+
+servers:
+  - url: http://localhost:8080
+    description: Servidor local
+
+tags:
+  - name: Categories
+    description: Operações relacionadas a categorias
+  - name: Posts
+    description: Operações relacionadas a posts
+
+paths:
+  /api/v1/categories:
+    post:
+      tags:
+        - Categories
+      summary: Criar categoria
+      description: Cria uma nova categoria no sistema.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CategoryRequest'
+            example:
+              Name: "Tecnologia"
+      responses:
+        '201':
+          description: Categoria criada com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+              example:
+                ID: "550e8400-e29b-41d4-a716-446655440000"
+                Name: "Tecnologia"
+        '400':
+          description: Requisição inválida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                category_empty:
+                  summary: Categoria vazia
+                  value:
+                    message: "category is empty"
+                malformed_json:
+                  summary: JSON malformado
+                  value:
+                    message: "category json malformed"
+        '500':
+          description: Erro interno do servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                message: "Error creating category"
+
+  /api/v1/posts:
+    post:
+      tags:
+        - Posts
+      summary: Criar post
+      description: Cria um novo post vinculado a uma categoria existente.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostRequest'
+            example:
+              Title: "Meu primeiro post"
+              CategoryID: "550e8400-e29b-41d4-a716-446655440000"
+              Author: "João Silva"
+              Content: "Conteúdo do post aqui..."
+      responses:
+        '201':
+          description: Post criado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+              example:
+                ID: "660e8400-e29b-41d4-a716-446655440001"
+                CreatedAt: "2026-02-13T10:00:00Z"
+                UpdatedAt: "2026-02-13T10:00:00Z"
+                DeletedAt: null
+                Title: "Meu primeiro post"
+                CategoryID: "550e8400-e29b-41d4-a716-446655440000"
+                Author: "João Silva"
+                Content: "Conteúdo do post aqui..."
+        '400':
+          description: Requisição inválida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                post_empty:
+                  summary: Post vazio
+                  value:
+                    message: "post is empty"
+                category_id_empty:
+                  summary: CategoryID vazio
+                  value:
+                    message: "CategoryID is empty"
+                malformed_json:
+                  summary: JSON malformado
+                  value:
+                    message: "Post json malformed"
+        '404':
+          description: Categoria não encontrada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                message: "Category not found"
+        '500':
+          description: Erro interno do servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                message: "Error creating post"
+
+    get:
+      tags:
+        - Posts
+      summary: Listar todos os posts
+      description: Retorna a lista de todos os posts cadastrados.
+      responses:
+        '200':
+          description: Lista de posts retornada com sucesso
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Post'
+              example:
+                - ID: "660e8400-e29b-41d4-a716-446655440001"
+                  CreatedAt: "2026-02-13T10:00:00Z"
+                  UpdatedAt: "2026-02-13T10:00:00Z"
+                  DeletedAt: null
+                  Title: "Meu primeiro post"
+                  CategoryID: "550e8400-e29b-41d4-a716-446655440000"
+                  Author: "João Silva"
+                  Content: "Conteúdo do post aqui..."
+                - ID: "770e8400-e29b-41d4-a716-446655440002"
+                  CreatedAt: "2026-02-13T11:00:00Z"
+                  UpdatedAt: "2026-02-13T11:00:00Z"
+                  DeletedAt: null
+                  Title: "Segundo post"
+                  CategoryID: "550e8400-e29b-41d4-a716-446655440000"
+                  Author: "Maria Santos"
+                  Content: "Outro conteúdo..."
+        '500':
+          description: Erro interno do servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                message: "Error reading posts"
+
+  /api/v1/posts/{id}:
+    get:
+      tags:
+        - Posts
+      summary: Buscar post por ID
+      description: Retorna um post específico pelo seu ID.
+      parameters:
+        - $ref: '#/components/parameters/PostID'
+      responses:
+        '200':
+          description: Post encontrado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+              example:
+                ID: "660e8400-e29b-41d4-a716-446655440001"
+                CreatedAt: "2026-02-13T10:00:00Z"
+                UpdatedAt: "2026-02-13T10:00:00Z"
+                DeletedAt: null
+                Title: "Meu primeiro post"
+                CategoryID: "550e8400-e29b-41d4-a716-446655440000"
+                Author: "João Silva"
+                Content: "Conteúdo do post aqui..."
+        '400':
+          description: ID inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                message: "invalid post id"
+        '404':
+          description: Post não encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                message: "post not found"
+        '500':
+          description: Erro interno do servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                message: "error retrieving post"
+
+    patch:
+      tags:
+        - Posts
+      summary: Atualizar post
+      description: Atualiza parcialmente um post existente pelo seu ID.
+      parameters:
+        - $ref: '#/components/parameters/PostID'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PostRequest'
+            example:
+              Title: "Título atualizado"
+              Content: "Conteúdo atualizado..."
+      responses:
+        '200':
+          description: Post atualizado com sucesso
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Post'
+              example:
+                ID: "660e8400-e29b-41d4-a716-446655440001"
+                CreatedAt: "2026-02-13T10:00:00Z"
+                UpdatedAt: "2026-02-13T12:00:00Z"
+                DeletedAt: null
+                Title: "Título atualizado"
+                CategoryID: "550e8400-e29b-41d4-a716-446655440000"
+                Author: "João Silva"
+                Content: "Conteúdo atualizado..."
+        '400':
+          description: Requisição inválida
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                invalid_id:
+                  summary: ID inválido
+                  value:
+                    message: "invalid post id"
+                category_id_empty:
+                  summary: CategoryID inválido
+                  value:
+                    message: "CategoryID is empty"
+                malformed_json:
+                  summary: JSON malformado
+                  value:
+                    message: "Post json malformed"
+        '404':
+          description: Recurso não encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                post_not_found:
+                  summary: Post não encontrado
+                  value:
+                    message: "post not found"
+                category_not_found:
+                  summary: Categoria não encontrada
+                  value:
+                    message: "Category not found"
+        '500':
+          description: Erro interno do servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                message: "Error updating post"
+
+    delete:
+      tags:
+        - Posts
+      summary: Deletar post
+      description: Realiza soft delete de um post pelo seu ID.
+      parameters:
+        - $ref: '#/components/parameters/PostID'
+      responses:
+        '204':
+          description: Post deletado com sucesso
+        '400':
+          description: ID inválido
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                message: "invalid post id"
+        '404':
+          description: Post não encontrado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                message: "post not found"
+        '500':
+          description: Erro interno do servidor
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                message: "Error deleting post"
+
+components:
+  parameters:
+    PostID:
+      name: id
+      in: path
+      required: true
+      description: ID único do post (UUID)
+      schema:
+        type: string
+        format: uuid
+      example: "660e8400-e29b-41d4-a716-446655440001"
+
+  schemas:
+    CategoryRequest:
+      type: object
+      required:
+        - Name
+      properties:
+        Name:
+          type: string
+          description: Nome da categoria
+          example: "Tecnologia"
+
+    Category:
+      type: object
+      properties:
+        ID:
+          type: string
+          format: uuid
+          description: Identificador único da categoria
+          example: "550e8400-e29b-41d4-a716-446655440000"
+        Name:
+          type: string
+          description: Nome da categoria
+          example: "Tecnologia"
+
+    PostRequest:
+      type: object
+      properties:
+        Title:
+          type: string
+          description: Título do post
+          example: "Meu primeiro post"
+        CategoryID:
+          type: string
+          format: uuid
+          description: ID da categoria à qual o post pertence
+          example: "550e8400-e29b-41d4-a716-446655440000"
+        Author:
+          type: string
+          description: Nome do autor do post
+          example: "João Silva"
+        Content:
+          type: string
+          description: Conteúdo do post
+          example: "Conteúdo do post aqui..."
+
+    Post:
+      type: object
+      properties:
+        ID:
+          type: string
+          format: uuid
+          description: Identificador único do post
+          example: "660e8400-e29b-41d4-a716-446655440001"
+        CreatedAt:
+          type: string
+          format: date-time
+          description: Data de criação do post
+          example: "2026-02-13T10:00:00Z"
+        UpdatedAt:
+          type: string
+          format: date-time
+          description: Data da última atualização do post
+          example: "2026-02-13T10:00:00Z"
+        DeletedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Data de exclusão (soft delete), null se não deletado
+          example: null
+        Title:
+          type: string
+          description: Título do post
+          example: "Meu primeiro post"
+        CategoryID:
+          type: string
+          format: uuid
+          description: ID da categoria à qual o post pertence
+          example: "550e8400-e29b-41d4-a716-446655440000"
+        Author:
+          type: string
+          description: Nome do autor do post
+          example: "João Silva"
+        Content:
+          type: string
+          description: Conteúdo do post
+          example: "Conteúdo do post aqui..."
+
+    ErrorResponse:
+      type: object
+      properties:
+        message:
+          type: string
+          description: Mensagem descritiva do erro
+          example: "error message"
